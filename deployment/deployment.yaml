@@ -18,7 +18,7 @@ spec:
       serviceAccountName: remediation-agent
       containers:
         - name: agent
-          image: ghcr.io/kdubois/remediation-agent:main
+          image: ghcr.io/cloud-native-dark-factory/remediation-agent:main
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

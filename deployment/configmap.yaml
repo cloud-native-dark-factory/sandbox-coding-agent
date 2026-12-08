@@ -5,10 +5,10 @@ metadata:
   namespace: remediation-system
 data:
   # Only these repositories may be remediated. Comma-separated.
-  REMEDIATION_ALLOWED_REPOS: "https://github.com/kdubois/argo-rollouts-aiops-dashboard"
+  REMEDIATION_ALLOWED_REPOS: "https://github.com/cloud-native-dark-factory/dark-factory-dashboard"
 
   # Sandbox runtime
-  REMEDIATION_SANDBOX_IMAGE: "ghcr.io/kdubois/remediation-sandbox:opencode"
+  REMEDIATION_SANDBOX_IMAGE: "ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode"
   REMEDIATION_SANDBOX_CODING_AGENT: "opencode"
   REMEDIATION_SANDBOX_NAMESPACE: "remediation"
   REMEDIATION_SANDBOX_TIMEOUT_SECONDS: "2400"

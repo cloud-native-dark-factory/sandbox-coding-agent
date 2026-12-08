@@ -80,7 +80,7 @@ $EDITOR deployment/configmap.yaml   # allowed repos, sandbox image, model, endpo
 kubectl apply -k deployment/
 ```
 
-`progressive-delivery` is one way to instantiate the whole stack (Argo CD, this
+`dark-factory-gitops` is one way to instantiate the whole stack (Argo CD, this
 service, the analysis agent, and a demo application) with the reference OpenShift
 configuration. Nothing in this repository depends on it.
 
@@ -125,7 +125,7 @@ adding a dispatch case in `run-agent.sh` and an image variant; nothing else chan
 
 ```bash
 # Local sandbox prototype against a real repo:
-REPO_URL=https://github.com/kdubois/argo-rollouts-aiops-dashboard \
+REPO_URL=https://github.com/cloud-native-dark-factory/dark-factory-dashboard \
 GITHUB_TOKEN=... CODING_AGENT=opencode MODEL=... ./sandbox/run-agent.sh
 
 ./mvnw test

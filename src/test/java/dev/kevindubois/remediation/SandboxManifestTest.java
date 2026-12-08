@@ -15,12 +15,12 @@ class SandboxManifestTest {
     private final ObjectMapper mapper = new ObjectMapper();
 
     private final SandboxConfig config = new SandboxConfig(
-            "ghcr.io/kdubois/remediation-sandbox:opencode", "remediation", "opencode", "glm-5",
+            "ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode", "remediation", "opencode", "glm-5",
             "https://llm.example.com/v1", "remediation-agent", "llm_api_key",
             "remediation-agent", "github_token", 1800, false);
 
     private final RemediationRequest request = new RemediationRequest(
-            "https://github.com/kdubois/demo", "main", "CODE_BUG", "NPE in getStatus",
+            "https://github.com/cloud-native-dark-factory/demo", "main", "CODE_BUG", "NPE in getStatus",
             "null dereference", "error rate spiked", "stack trace");
 
     @SuppressWarnings("unchecked")
@@ -61,7 +61,7 @@ class SandboxManifestTest {
         var containers = (java.util.List<Map<String, Object>>) pod.get("containers");
         assertThat(containers).hasSize(1);
         var container = containers.get(0);
-        assertThat(container.get("image")).isEqualTo("ghcr.io/kdubois/remediation-sandbox:opencode");
+        assertThat(container.get("image")).isEqualTo("ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode");
 
         var security = (Map<String, Object>) container.get("securityContext");
         assertThat(security.get("allowPrivilegeEscalation")).isEqualTo(false);
