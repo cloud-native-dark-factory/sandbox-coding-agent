@@ -2,7 +2,7 @@
 
 A Quarkus A2A service that remediates failed canary rollouts. It runs a swappable coding agent (opencode, pi, Bob) inside an isolated sandbox, verifies the fix with the repository's test suite, and opens a GitHub pull request carrying the verification evidence. When the failure is operational rather than a patchable code defect, it opens an issue instead.
 
-An analysis agent such as [`kubernetes-agent`](https://github.com/kdubois/kubernetes-aiops-agent) decides promote or rollback; after a rollback of a code bug it delegates the fix here over A2A. The service is independent: anything that speaks the A2A contract below can call it.
+An analysis agent such as [`kubernetes-agent`](https://github.com/cloud-native-dark-factory/kubernetes-aiops-agent) decides promote or rollback; after a rollback of a code bug it delegates the fix here over A2A. The service is independent: anything that speaks the A2A contract below can call it.
 
 ## How it works
 
@@ -34,7 +34,7 @@ The sandbox pod is a standard Kubernetes `Sandbox` resource from the [Agent Sand
 
 - Kubernetes 1.29 or later (the Sandbox CRD uses CEL validation)
 - The [Agent Sandbox](https://github.com/kubernetes-sigs/agent-sandbox) controller
-- A sandbox image with the coding agent and its toolchain; `ghcr.io/kdubois/remediation-sandbox:opencode` is the reference build
+- A sandbox image with the coding agent and its toolchain; `ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode` is the reference build
 - A GitHub token scoped to one repository (`contents:write`, `pull_requests:write`)
 - An API key for the sandbox coding agent's LLM
 
@@ -52,11 +52,11 @@ On OpenShift, the Red Hat build of Agent Sandbox is installed as an operator ins
 
 ```bash
 ./mvnw package
-docker build -f src/main/docker/Dockerfile.jvm -t ghcr.io/kdubois/remediation-agent:latest .
-docker push ghcr.io/kdubois/remediation-agent:latest
+docker build -f src/main/docker/Dockerfile.jvm -t ghcr.io/cloud-native-dark-factory/remediation-agent:latest .
+docker push ghcr.io/cloud-native-dark-factory/remediation-agent:latest
 ```
 
-The prebuilt image is `ghcr.io/kdubois/remediation-agent:main`.
+The prebuilt image is `ghcr.io/cloud-native-dark-factory/remediation-agent:main`.
 
 ### 3. Create the secrets
 
@@ -112,7 +112,7 @@ The sandbox reads `llm_api_key` from the Secret named by `REMEDIATION_SANDBOX_LL
 | Environment variable | Default | Description |
 |---|---|---|
 | `REMEDIATION_ALLOWED_REPOS` | demo repo | Comma-separated repository URLs this service may touch |
-| `REMEDIATION_SANDBOX_IMAGE` | `ghcr.io/kdubois/remediation-sandbox:opencode` | Sandbox image |
+| `REMEDIATION_SANDBOX_IMAGE` | `ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode` | Sandbox image |
 | `REMEDIATION_SANDBOX_CODING_AGENT` | `opencode` | Agent CLI inside the sandbox |
 | `REMEDIATION_SANDBOX_MODEL` | unset | Model for the coding agent |
 | `REMEDIATION_SANDBOX_LLM_BASE_URL` | unset | OpenAI-compatible endpoint for the coding agent |
@@ -141,15 +141,15 @@ Each coding agent is an image variant built from the same wrapper contract. Veri
 
 ```bash
 cd sandbox
-docker build --build-arg CODING_AGENT=opencode -t ghcr.io/kdubois/remediation-sandbox:opencode .
-docker push ghcr.io/kdubois/remediation-sandbox:opencode
+docker build --build-arg CODING_AGENT=opencode -t ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode .
+docker push ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode
 ```
 
 The image is not built by CI; the workflow builds the service image. The service selects the sandbox image through configuration, so demoing a different agent is a config change.
 
-## Using the progressive-delivery example
+## Using the dark-factory-gitops example
 
-[`progressive-delivery`](https://github.com/kdubois/progressive-delivery) is one way to instantiate the whole stack: Argo CD, Argo Rollouts, the analysis agent, this service, and a demo application, with the reference OpenShift configuration. It also wires Vault and the sandbox namespace. The service does not depend on it; the manifests in `deployment/` are enough on a plain Kubernetes cluster.
+[`dark-factory-gitops`](https://github.com/cloud-native-dark-factory/dark-factory-gitops) is one way to instantiate the whole stack: Argo CD, Argo Rollouts, the analysis agent, this service, and a demo application, with the reference OpenShift configuration. It also wires Vault and the sandbox namespace. The service does not depend on it; the manifests in `deployment/` are enough on a plain Kubernetes cluster.
 
 ## Status
 

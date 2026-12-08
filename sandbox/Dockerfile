@@ -42,7 +42,7 @@ ENV JAVA_HOME=/usr/lib/jvm/java-25
 # distribution is baked the same way, so runs do not download Maven itself
 # either. Building from a clone of the repo makes the seed track the current
 # pom, which replaces the pom-demo.xml mirror and its manual refresh.
-RUN git clone -q --depth 1 https://github.com/kdubois/argo-rollouts-aiops-dashboard /tmp/seed \
+RUN git clone -q --depth 1 https://github.com/cloud-native-dark-factory/dark-factory-dashboard /tmp/seed \
     && cd /tmp/seed \
     && ./mvnw -q -Dmaven.repo.local=/opt/maven-repo test \
     && cp -a /root/.m2/wrapper /opt/maven-wrapper \
