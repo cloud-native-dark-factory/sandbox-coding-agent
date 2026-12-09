@@ -1,9 +1,11 @@
-# Remediation Agent Development Guide
+# Sandbox Coding Agent Development Guide
 
-Quarkus-based A2A service that remediates failed canary rollouts: it runs a swappable
+Repository: `cloud-native-dark-factory/sandbox-coding-agent` (local workspace directory `remediation-agent/`).
+
+Quarkus-based A2A service that remediates failed rollouts and CI checks: it runs a swappable
 coding agent (opencode, pi, Bob) inside an isolated sandbox, verifies the fix with the
 repository's test suite, and opens a GitHub PR carrying the verification evidence.
-When the failure is operational rather than a patchable code defect, it opens an issue.
+When the failure is operational instead of a patchable code defect, it opens an issue.
 This is an experimental project: prioritize simplicity over backwards compatibility.
 
 Do not create summary or migration documents. If a change is made, update the relevant
@@ -48,8 +50,9 @@ the LLM key reaches it through an on-disk `opencode.json` written before launch,
 the push step re-injects the saved token. The residual `/proc/1/environ` exposure is
 accepted, because it cannot be closed while the push and the agent share one container;
 the egress allow-list is the compensating control. The
-test suite, not the agent, decides whether a fix is accepted. The PR is reviewed by a
-human; auto-merge is deliberately deferred.
+test suite, not the agent, decides whether a fix is pushed. This service never merges its
+own PR: in standalone deployments a human reviews the PR, and in the dark factory CI
+preview and holdout verification gates auto-merge within an explicit loop budget.
 
 **Sandbox runtime.** Sandboxes run on the default container runtime (`runc`).
 Hardware isolation via a `RuntimeClass` (gVisor or Kata) is optional and requires
