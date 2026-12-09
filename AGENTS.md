@@ -13,7 +13,7 @@ code and documentation in place.
 
 ## Overview
 
-**Stack:** Quarkus 3.x, A2A Java SDK, Fabric8 Kubernetes client, Agent Sandbox
+**Stack:** Quarkus 4.x, A2A Java SDK, Fabric8 Kubernetes client, Agent Sandbox
 (`Sandbox` CRDs, `agents.x-k8s.io/v1alpha1`), GitHub REST API
 
 **Architecture:**
@@ -31,7 +31,7 @@ The service is independent of any particular caller. The reference deployment ha
 `kubernetes-agent` call it after a rollback, but anything that speaks the A2A contract
 below can.
 
-**A2A protocol.** A2A Java SDK 1.4.x (the generation the LangChain4j A2A client
+**A2A protocol.** A2A Java SDK 1.5.x (the generation the LangChain4j A2A client
 speaks). The agent card is served at `/.well-known/agent-card.json`; JSON-RPC
 `SendMessage` at `/` with the `A2A-Version: 1.0` header. Message text is a JSON
 `RemediationRequest`; the response artifact is a JSON `RemediationResponse`.

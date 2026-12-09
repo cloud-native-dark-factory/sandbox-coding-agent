@@ -1,6 +1,7 @@
 package dev.kevindubois.remediation;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -12,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class SandboxManifestTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     private final SandboxConfig config = new SandboxConfig(
             "ghcr.io/cloud-native-dark-factory/remediation-sandbox:opencode", "remediation", "opencode", "glm-5",

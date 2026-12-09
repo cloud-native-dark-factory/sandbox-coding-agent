@@ -1,6 +1,7 @@
 package dev.kevindubois.remediation;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource;
 import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.dsl.MixedOperation;
@@ -21,7 +22,7 @@ import static org.mockito.Mockito.when;
  */
 class SandboxRunnerTest {
 
-    private final SandboxRunner runner = new SandboxRunner(null, new ObjectMapper(),
+    private final SandboxRunner runner = new SandboxRunner(null, new JsonMapper(),
             new SandboxConfig("img", "remediation", "opencode", null, null, "s", "k", "secret", "key", 60, false));
 
     @Test
@@ -68,7 +69,7 @@ class SandboxRunnerTest {
         var resource = fakeSandboxOperations(client);
         var config = new SandboxConfig("img", "remediation", "opencode", null, null,
                 "llm-secret", "key", "gh-secret", "key", 0, false);
-        var runner = new SandboxRunner(client, new ObjectMapper(), config);
+        var runner = new SandboxRunner(client, new JsonMapper(), config);
         var request = new RemediationRequest(
                 "https://github.com/cloud-native-dark-factory/dark-factory-dashboard", "main", "CODE_BUG",
                 "NPE in getStatus", "null dereference", "error rate spiked", "trace");
