@@ -1,6 +1,6 @@
 package dev.kevindubois.remediation.a2a;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.kevindubois.remediation.SandboxConfig;
 import io.fabric8.kubernetes.api.model.Pod;
 import io.fabric8.kubernetes.client.KubernetesClient;
@@ -103,20 +103,20 @@ public class SandboxStreamResource {
             } else if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
                 try {
                     var node = mapper.readTree(trimmed);
-                    String type = node.path("type").asText();
+                    String type = node.path("type").asString();
                     if ("tool_use".equals(type)) {
                         var input = node.path("part").path("state").path("input");
-                        String tool = node.path("part").path("tool").asText("");
-                        String target = firstNonBlank(input.path("command").asText(),
-                                input.path("filePath").asText(), input.path("path").asText(),
-                                input.path("pattern").asText(), input.path("file").asText(),
-                                input.path("glob").asText());
+                        String tool = node.path("part").path("tool").asString("");
+                        String target = firstNonBlank(input.path("command").asString(),
+                                input.path("filePath").asString(), input.path("path").asString(),
+                                input.path("pattern").asString(), input.path("file").asString(),
+                                input.path("glob").asString());
                         String text = target.isBlank() ? tool : tool + " " + truncate(target, 140);
                         if (!text.isBlank()) {
                             events.add(event("tool", text));
                         }
                     } else if ("text".equals(type)) {
-                        String text = node.path("part").path("text").asText().strip();
+                        String text = node.path("part").path("text").asString().strip();
                         if (!text.isBlank()) {
                             events.add(event("agent", truncate(text, 200)));
                         }
@@ -124,7 +124,7 @@ public class SandboxStreamResource {
                             || trimmed.contains("\"status\":\"tests_failed\"")
                             || trimmed.contains("\"status\":\"agent_error\"")
                             || trimmed.contains("\"status\":\"no_changes\"")) {
-                        events.add(event("result", node.path("status").asText("unknown")));
+                        events.add(event("result", node.path("status").asString("unknown")));
                     }
                     // step_start/step_finish and tool result chunks are noise
                 } catch (Exception ignored) {

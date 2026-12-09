@@ -1,6 +1,6 @@
 package dev.kevindubois.remediation.a2a;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.kevindubois.remediation.RemediationRequest;
 import dev.kevindubois.remediation.RemediationResponse;
 import dev.kevindubois.remediation.RemediationService;

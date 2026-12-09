@@ -1,6 +1,7 @@
 package dev.kevindubois.remediation.a2a;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class SandboxStreamResourceTest {
 
-    private final SandboxStreamResource resource = new SandboxStreamResource(null, null, new ObjectMapper());
+    private final SandboxStreamResource resource = new SandboxStreamResource(null, null, new JsonMapper());
 
     private static final String SAMPLE_LOG = """
             [run-agent] clone ok

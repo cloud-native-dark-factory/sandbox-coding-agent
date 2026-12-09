@@ -1,6 +1,7 @@
 package dev.kevindubois.remediation.a2a;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.kevindubois.remediation.RemediationRequest;
 import dev.kevindubois.remediation.RemediationResponse;
 import dev.kevindubois.remediation.RemediationService;
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.when;
  */
 class RemediationAgentExecutorTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     private final RemediationService service = mock(RemediationService.class);
     private final AgentEmitter emitter = mock(AgentEmitter.class);
     private final RequestContext context = mock(RequestContext.class);
