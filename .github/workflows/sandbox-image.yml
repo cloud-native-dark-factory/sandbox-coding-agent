@@ -39,7 +39,7 @@ jobs:
       # package inherits this repository's visibility, like every other image
       # in the project — manual docker pushes create private packages.
       - name: Build and push sandbox image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./sandbox
           push: true
