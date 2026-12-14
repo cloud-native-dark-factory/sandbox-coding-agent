@@ -13,10 +13,22 @@
 FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
 
 ARG CODING_AGENT=opencode
+ARG TARGETARCH=amd64
+ARG KUBECTL_VERSION=v1.35.3
+ARG GH_VERSION=2.83.2
 
-RUN microdnf install -y git java-25-openjdk-devel maven openssl tar unzip \
+RUN microdnf install -y git java-25-openjdk-devel maven openssl tar unzip jq \
     && microdnf clean all \
     && useradd -m -u 1001 sandbox
+
+# CI preview tools (kubectl + GitHub CLI) so the pre-seeded JDK 25 / Maven image
+# also serves Argo Workflows and Tekton preview verification jobs cleanly.
+RUN curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETARCH}/kubectl" \
+        -o /usr/local/bin/kubectl \
+    && chmod 0755 /usr/local/bin/kubectl \
+    && curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" \
+        | tar -xz --strip-components=2 -C /usr/local/bin "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" \
+    && chmod 0755 /usr/local/bin/gh
 
 # Coding agent CLI: opencode v2 binary from the official v2 installer
 # (opencode.ai/install serves the 1.x line; v2 lives at /v2/install).
