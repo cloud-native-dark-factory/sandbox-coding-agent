@@ -6,27 +6,43 @@ An analysis agent such as [`kubernetes-agent`](https://github.com/cloud-native-d
 
 ## How it works
 
-```
-analysis agent (A2A client, async after rollback)
-        │ A2A JSON-RPC: SendMessage → Task → artifact
-        ▼
-remediation-agent (A2A server, agent card, remediate skill)
-        │ creates a Sandbox CR (isolated pod)
-        ▼
-                   ┌─────────────────────────────────────┐
-                   │ sandbox: run-agent.sh               │
-                   │  clone repo                         │
-                   │  coding agent fixes the bug         │
-                   │  ./mvnw test (independent gate)     │
-                   │  push fix/k8s-issue-* branch        │
-                   └─────────────────────────────────────┘
-                            │ watches the sandbox, reads the result JSON
-                            ▼
-                   green → GitHub PR with verification evidence
-                   red   → GitHub issue with the failure reason
+```mermaid
+%%{init: {'look':'handDrawn','theme':'neutral','themeVariables': {'lineColor':'#4A4035','fontFamily':'ui-sans-serif, system-ui'}}}%%
+flowchart TD
+    CALL(["Analysis agent (async A2A)<br/>SendMessage -> RemediationRequest"])
+    SVC["remediation-agent (A2A server)<br/>check REMEDIATION_ALLOWED_REPOS"]
+    CAT{"Issue category?"}
+    OPS["Open GitHub triage issue<br/>root cause + logs + metrics"]
+
+    subgraph sb["Isolated Agent Sandbox pod (remediation namespace)"]
+        direction TB
+        S1["run-agent.sh: clone repo<br/>read-only rootfs, no SA token, no kubectl/gh"]
+        S2["Swappable coding agent (opencode, pi, Bob)<br/>edits source code only"]
+        S3["Independent test gate<br/>offline ./mvnw test -o"]
+        S1 --> S2 --> S3
+    end
+
+    GATE{"Tests pass and<br/>protected files untouched?"}
+    PR(["Push fix branch + open<br/>evidence-bearing GitHub PR"])
+    FAIL(["Open GitHub issue<br/>with failure diagnostics"])
+
+    CALL --> SVC --> CAT
+    CAT -->|operational / ambiguous| OPS
+    CAT -->|code bug / business regression| sb --> GATE
+    GATE -->|green| PR
+    GATE -->|red or no changes| FAIL
+
+    style CALL fill:#FFE4CC,stroke:#B87333
+    style SVC fill:#DBEAFE,stroke:#2563EB
+    style CAT fill:#FFF8DC,stroke:#C4A000
+    style GATE fill:#FFF8DC,stroke:#C4A000
+    style sb fill:#F3E8FF,stroke:#7C3AED
+    style PR fill:#D8F0D8,stroke:#3D7A3D,stroke-width:2px
+    style OPS fill:#FFE8CC,stroke:#B87333,stroke-width:2px
+    style FAIL fill:#F5D0D0,stroke:#A04040,stroke-width:2px
 ```
 
-The sandbox pod is a standard Kubernetes `Sandbox` resource from the [Agent Sandbox](https://github.com/kubernetes-sigs/agent-sandbox) project. The coding agent inside it is untrusted: the pod runs with a read-only root filesystem, no service-account token, and no RBAC. The GitHub token is fine-grained to one repository with `contents:write` and `pull_requests:write`; the LLM key is written to an on-disk config rather than exported to the coding agent's environment. The test suite, not the agent, decides whether a fix ships, and the wrapper rejects runs that modify build files or existing tests. A human reviews every PR; auto-merge is deliberately deferred.
+The sandbox pod is a standard Kubernetes `Sandbox` resource from the [Agent Sandbox](https://github.com/kubernetes-sigs/agent-sandbox) project (`remediation-sandbox:opencode` ships without `kubectl` or `gh`). The coding agent inside it is untrusted: the pod runs with a read-only root filesystem, no service-account token, and no RBAC. The GitHub token is fine-grained to one repository with `contents:write` and `pull_requests:write`; the LLM key is written to an on-disk config rather than exported to the coding agent's environment. The offline test suite (`./mvnw test -o`), not the agent, decides whether a fix ships, and the wrapper rejects runs that modify build files or existing tests. This service never merges its own PR: in standalone deployments a human reviews it, and in the dark factory two-stage pre-merge CI verifies it against sealed holdouts before auto-merging.
 
 ## Running it on Kubernetes
 
